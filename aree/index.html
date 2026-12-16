@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nel Nord-est una segnalazione su tre – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+.lay{display:grid;grid-template-columns:240px 1fr;gap:28px;align-items:start;margin-top:22px}
+@media (max-width:559px){.lay{grid-template-columns:1fr;gap:18px}}
+.map{position:relative;max-width:240px;margin:0 auto}
+.map svg{display:block;width:100%;height:auto;overflow:visible}
+.tile{stroke:var(--bg);stroke-width:2;transition:opacity .2s,fill .6s;cursor:pointer}
+.tile-l{font-size:9px;font-weight:600;pointer-events:none;fill:var(--on-dark)}
+.tile-l.dk{fill:var(--on-light)}
+.map svg.wait .tile{opacity:0}
+.map svg .tile{transition:opacity .5s,fill .6s}
+.db{margin:0}
+.db__r{display:grid;grid-template-columns:86px 1fr;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--rule);cursor:pointer;transition:opacity .2s}
+.db__n{font-size:14px;font-weight:600}
+.db__t{position:relative;height:26px}
+.db__line{position:absolute;top:12px;height:2px;background:var(--grey-4);transition:left .75s cubic-bezier(.2,.8,.2,1),width .75s cubic-bezier(.2,.8,.2,1)}
+.db__p,.db__s{position:absolute;top:6px;width:14px;height:14px;margin-left:-7px;border-radius:50%;transition:left .75s cubic-bezier(.2,.8,.2,1)}
+.db__p{border:2px solid var(--grey-2);background:var(--bg)}
+.db__s{background:var(--blue)}.db__s.lo{background:var(--red)}.db__s.mid{background:var(--grey-3)}
+.db__v{position:absolute;top:22px;font-size:11px;color:var(--ink-2);white-space:nowrap;transform:translateX(-50%);font-variant-numeric:tabular-nums;transition:left .75s cubic-bezier(.2,.8,.2,1)}
+.db__v b{color:var(--ink)}
+.db__r{padding-bottom:20px}
+.dim .db__r,.dim .tile{opacity:.3}.dim .db__r.on,.dim .tile.on{opacity:1}
+.ax{display:flex;justify-content:space-between;font-size:11px;color:var(--ink-2);margin-left:96px;font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<main class="radar">
+<header>
+  <h1 class="r-title" id="title">Il Nord-est raccoglie una volta e mezza le segnalazioni attese</h1>
+  <p class="r-sub">Quota delle segnalazioni di abusi raccolte dalle diocesi tra il 2001 e il 2021 e quota della popolazione residente, per area. Lo studio CEI non pubblica dati per regione o per diocesi</p>
+</header>
+
+<div class="lay" id="lay">
+  <div class="map" id="map"></div>
+  <div>
+    <div class="db" id="db"></div>
+    <div class="ax"><span>0%</span><span>10%</span><span>20%</span><span>30%</span></div>
+    <div class="r-key"><span><i class="sw sw--ring" style="border-color:var(--grey-2)"></i>Quota di abitanti</span><span><i class="sw" style="background:var(--blue)"></i>Segnalazioni sopra la quota di abitanti</span><span><i class="sw" style="background:var(--grey-3)"></i>In linea</span><span><i class="sw" style="background:var(--red)"></i>Sotto</span></div>
+  </div>
+</div>
+<p class="detail" id="det"></p>
+<p class="r-note">Le quote dicono dove le persone si sono rivolte alle diocesi, non dove gli abusi sono stati più frequenti. Le 28 diocesi su 226 che non hanno partecipato allo studio sono tutte al Centro e al Sud: lo studio stesso avverte che il dato ne è influenzato. Nella mappa le regioni prendono il colore della propria area.</p>
+<footer class="r-foot"><span>Fonte: CEI, Studio pilota sugli archivi diocesani italiani (2026); Istat, popolazione residente al 1° gennaio 2025</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+// mappa a tasselli: [sigla, nome, area, colonna, riga]
+var T=[["VA","Valle d'Aosta","Nord-ovest",0,0],["LO","Lombardia","Nord-ovest",1,0],["TA","Trentino-Alto Adige","Nord-est",2,0],["FV","Friuli-Venezia Giulia","Nord-est",3,0],
+["PI","Piemonte","Nord-ovest",0,1],["LI","Liguria","Nord-ovest",1,1],["VE","Veneto","Nord-est",2,1],["ER","Emilia-Romagna","Nord-est",2,2],
+["TO","Toscana","Centro",1,2],["MA","Marche","Centro",3,2],["UM","Umbria","Centro",2,3],["LA","Lazio","Centro",2,4],["AB","Abruzzo","Sud",3,3],
+["MO","Molise","Sud",3,4],["CA","Campania","Sud",3,5],["PU","Puglia","Sud",4,4],["BA","Basilicata","Sud",4,5],["CL","Calabria","Sud",4,6],
+["SA","Sardegna","Isole",0,4],["SI","Sicilia","Isole",3,7]];
+R.loadCSV("../data/aree.csv").then(function(rows){
+  var tot=d3.sum(rows,function(r){return R.num(r.popolazione)});
+  rows.forEach(function(r){r.s=R.num(r.segnalazioni);r.p=R.num(r.popolazione)/tot*100;r.k=r.s/r.p});
+  var by={};rows.forEach(function(r){by[r.area]=r});
+  var top=rows.slice().sort(function(a,b){return b.k-a.k})[0];
+  $("#title").textContent="Il "+top.area+" raccoglie una volta e mezza le segnalazioni attese";
+  // colore: sopra (blu) o sotto (rosso) la quota di abitanti, intensità dal rapporto
+  function col(k){if(k>=1.3)return"var(--blue-2)";if(k>=1.1)return"var(--blue-3)";if(k>=0.9)return"var(--grey-4)";if(k>=0.7)return"var(--red-4)";return"var(--red-3)"}
+  function dark(k){return k>=1.1||k<0.7}
+  // mappa
+  var S=44,svg=d3.select("#map").append("svg").attr("viewBox","0 0 "+(5*S)+" "+(8*S)).attr("class","wait").attr("role","img")
+    .attr("aria-label","Mappa delle aree: "+rows.map(function(r){return r.area+" "+R.fmt(r.s,1)+"% delle segnalazioni e "+R.fmt(r.p,1)+"% degli abitanti"}).join("; "));
+  var g=svg.selectAll("g").data(T).join("g").attr("transform",function(d){return"translate("+d[3]*S+","+d[4]*S+")"});
+  g.append("rect").attr("class","tile").attr("width",S-2).attr("height",S-2).attr("rx",3)
+   .style("fill",function(d){return col(by[d[2]].k)}).style("transition-delay",function(d,i){return (R.reduced?0:i*35)+"ms"})
+   .attr("data-a",function(d){return d[2]});
+  g.append("text").attr("class",function(d){return"tile-l"+(dark(by[d[2]].k)?"":" dk")}).attr("x",(S-2)/2).attr("y",(S-2)/2+3).attr("text-anchor","middle").text(function(d){return d[0]});
+  g.append("title").text(function(d){return d[1]+" ("+d[2]+")"});
+  // dumbbell
+  var max=32,X=function(v){return (v/max*100)+"%"},DB=$("#db");
+  rows.forEach(function(r){
+    var lo=Math.min(r.s,r.p),hi=Math.max(r.s,r.p);
+    var el=document.createElement("div");el.className="db__r";el.tabIndex=0;el.dataset.a=r.area;
+    el.innerHTML="<div class='db__n'>"+r.area+"</div><div class='db__t'><div class='db__line' data-l='"+X(lo)+"' data-w='"+X(hi-lo)+"'></div><div class='db__p' data-l='"+X(r.p)+"'></div><div class='db__s"+(r.k<0.9?" lo":r.k<1.1?" mid":"")+"' data-l='"+X(r.s)+"'></div><div class='db__v' data-l='"+X((r.s+r.p)/2)+"'><b>"+R.fmt(r.k,2)+"</b> volte</div></div>";
+    DB.appendChild(el);
+  });
+  function pre(){[].forEach.call(DB.querySelectorAll("[data-l]"),function(e){e.style.left=e.classList.contains("db__line")?X(0):X(0)});[].forEach.call(DB.querySelectorAll(".db__line"),function(e){e.style.width="0"})}
+  function play(){[].forEach.call(DB.querySelectorAll("[data-l]"),function(e){e.style.left=e.dataset.l});[].forEach.call(DB.querySelectorAll(".db__line"),function(e){e.style.width=e.dataset.w})}
+  if(R.reduced)play();else{pre();R.onFirstView(DB,function(){svg.classed("wait",false);setTimeout(play,150)})}
+  if(R.reduced)svg.classed("wait",false);
+  // interazione
+  var lay=$("#lay");
+  function focus(a){
+    var r=by[a];lay.classList.add("dim");
+    [].forEach.call(document.querySelectorAll(".db__r"),function(e){e.classList.toggle("on",e.dataset.a===a)});
+    svg.selectAll(".tile").classed("on",function(d){return d[2]===a});
+    $("#det").innerHTML="<b>"+r.area+"</b> ("+r.regioni+"): "+R.fmt(r.s,1)+"% delle segnalazioni, "+R.fmt(r.p,1)+"% degli abitanti. "+(r.k>=1.1?"Le segnalazioni sono più di quelle attese in base alla popolazione.":r.k<0.9?"Le segnalazioni sono meno di quelle attese in base alla popolazione.":"Le segnalazioni sono in linea con la popolazione.");
+  }
+  function clear(){lay.classList.remove("dim");$("#det").innerHTML="Passa sopra un'area o una regione per i dettagli. <b>1 volta</b> vuol dire che le segnalazioni sono in proporzione agli abitanti."}
+  [].forEach.call(document.querySelectorAll(".db__r"),function(e){e.onmouseenter=e.onfocus=function(){focus(e.dataset.a)};e.onmouseleave=clear});
+  svg.selectAll(".tile").on("mouseenter pointerdown",function(ev,d){focus(d[2])}).on("mouseleave",clear);
+  R.dismissOutside(lay,clear);
+  clear();
+}).catch(function(e){R.fail(".radar",e)});
+})();
+</script>
+</body>
+</html>

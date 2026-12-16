@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Francia e Spagna hanno chiesto alla popolazione, l'Italia no – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0 6px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 8px 10px;border:1px solid var(--grey-light);border-radius:6px;background:transparent;color:var(--ink);font:600 13px var(--sans);cursor:pointer;text-align:center;transition:border-color .2s,background .2s}
+.mode small{font-weight:400;color:var(--ink-2);font-size:12px;line-height:1.3}
+.mode[aria-pressed="true"]{border-color:var(--ink);background:var(--tip-bg);box-shadow:inset 0 -3px 0 var(--blue)}
+.mode svg{width:54px;height:40px;overflow:visible}
+.mode .ln{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.mode .ac{fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round}
+.mode .acf{fill:var(--blue)}
+.mode[aria-pressed="true"] .anim1{animation:check 2.4s ease-in-out infinite}
+.mode[aria-pressed="true"] .anim2{animation:pull 2.4s ease-in-out infinite}
+.mode[aria-pressed="true"] .anim3{animation:blink 1.2s ease-in-out infinite}
+@keyframes check{0%,20%{stroke-dashoffset:1}50%,100%{stroke-dashoffset:0}}
+@keyframes pull{0%,15%{transform:translateY(0)}45%,80%{transform:translateY(-9px)}100%{transform:translateY(0)}}
+.mode .anim1{stroke-dasharray:1;stroke-dashoffset:0}
+@media (max-width:519px){.modes{gap:6px}.mode small{display:none}.mode{font-size:12px}}
+.what{font-size:14px;line-height:1.45;margin:14px 0 0}
+</style>
+</head>
+<body>
+<main class="radar">
+<header>
+  <h1 class="r-title">Francia e Spagna hanno chiesto alla popolazione, l'Italia no</h1>
+  <p class="r-sub">Come sono stati contati gli abusi su minori nella Chiesa cattolica nei Paesi che hanno pubblicato uno studio nazionale. Scegli il metodo</p>
+</header>
+
+<div class="modes" id="modes">
+  <button class="mode" data-v="sondaggi" aria-pressed="true">
+    <svg viewBox="0 0 54 40" aria-hidden="true"><rect class="ln" x="12" y="2" width="30" height="36" rx="2"/><path class="ln" d="M24 11h12M24 20h12M24 29h12"/><rect class="ln" x="16" y="8" width="5" height="5" rx="1"/><rect class="ln" x="16" y="17" width="5" height="5" rx="1"/><rect class="ln" x="16" y="26" width="5" height="5" rx="1"/><path class="ac anim1" pathLength="1" d="M16.5 19.5l2 2 3.5-5"/></svg>
+    Sondaggi<small>si chiede a un campione di adulti</small>
+  </button>
+  <button class="mode" data-v="archivi" aria-pressed="false">
+    <svg viewBox="0 0 54 40" aria-hidden="true"><path class="ln" d="M8 14h38v24H8z"/><path class="ln" d="M22 22h10"/><g class="anim2"><rect x="14" y="4" width="26" height="14" rx="1" style="fill:var(--tip-bg)" class="ln"/><path class="ac" d="M18 9h14"/></g></svg>
+    Archivi<small>si contano i casi nei fascicoli della Chiesa</small>
+  </button>
+  <button class="mode" data-v="testimonianze" aria-pressed="false">
+    <svg viewBox="0 0 54 40" aria-hidden="true"><rect class="ln" x="21" y="3" width="12" height="20" rx="6"/><path class="ln" d="M15 18a12 12 0 0024 0M27 30v7M20 37h14"/><path class="ac anim3" d="M44 10a10 10 0 010 12M48 6a16 16 0 010 20"/></svg>
+    Testimonianze<small>si ascoltano le vittime</small>
+  </button>
+</div>
+
+<p class="what" id="what"></p>
+<div class="hb" id="hb"></div>
+<p class="detail" id="det"></p>
+
+<p class="r-note">I tre metodi misurano cose diverse e i numeri non si possono sommare né confrontare tra un metodo e l'altro. Un sondaggio comprende anche chi non ha mai denunciato; un archivio conta solo i casi arrivati alla Chiesa. La cifra di 440mila vittime in Spagna circolata sulla stampa non compare nel rapporto del Difensore civico, che non ha calcolato un totale.</p>
+<footer class="r-foot"><span>Fonte: CIASE (2021); studio MHG (2018); Defensor del Pueblo (2023); Commissione indipendente portoghese (2023); CEI, Studio pilota (2026)</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+var WHAT={
+  sondaggi:"<b>Quota di adulti che dicono di aver subito abusi da minorenni da sacerdoti o religiosi.</b> Il dato comprende chi non ha mai denunciato.",
+  archivi:"<b>Presunti autori trovati nei fascicoli della Chiesa.</b> Misura i casi che la Chiesa conosce. Il periodo coperto è indicato sotto ogni Paese.",
+  testimonianze:"<b>Vittime ascoltate direttamente da una commissione.</b> In Portogallo la commissione ha anche stimato un numero potenziale."
+};
+R.loadCSV("../data/metodi.csv").then(function(rows){
+  rows.forEach(function(r){r.v=R.num(r.valore);r.vmin=R.num(r.valore_min)});
+  var HB=$("#hb"),cur=null,played=false;
+  function draw(view){
+    cur=view;
+    [].forEach.call(document.querySelectorAll(".mode"),function(b){b.setAttribute("aria-pressed",b.dataset.v===view)});
+    $("#what").innerHTML=WHAT[view];
+    var rs=rows.filter(function(r){return r.vista===view}),max=d3.max(rs,function(r){return r.v||0});
+    HB.innerHTML="";
+    HB.setAttribute("role","img");
+    HB.setAttribute("aria-label",rs.map(function(r){return r.paese+": "+r.etichetta}).join("; "));
+    rs.forEach(function(r){
+      var row=document.createElement("div");row.className="hb__r";row.tabIndex=0;
+      var sub=r.periodo?"<small>"+r.periodo+"</small>":"";
+      row.innerHTML="<div class='hb__l'><span>"+r.paese+sub+"</span></div><div class='hb__t'></div>";
+      var t=row.querySelector(".hb__t"),W=function(x){return (x/max*58)+"%"};
+      if(r.v==null){
+        t.innerHTML="<div class='hb__b is-empty'></div><div class='hb__v is-muted' style='left:54px'>"+r.etichetta+"</div>";
+      }else if(r.vmin!=null&&view==="archivi"){
+        t.innerHTML="<div class='hb__b is-blue' data-w='"+W(r.vmin)+"'></div><div class='hb__b is-hatch' data-l='"+W(r.vmin)+"' data-w='"+W(r.v-r.vmin)+"'></div><div class='hb__v' data-l='"+W(r.v)+"'>"+r.etichetta+"</div>";
+      }else if(r.vmin!=null){
+        t.innerHTML="<div class='hb__b is-hatch' data-w='"+W(r.v)+"'></div><div class='hb__b is-blue' data-w='"+W(r.vmin)+"'></div><div class='hb__v' data-l='"+W(r.v)+"'>"+r.etichetta+"</div>";
+      }else{
+        t.innerHTML="<div class='hb__b "+(r.paese==="Italia"?"is-red":"is-blue")+"' data-w='"+W(r.v)+"'></div><div class='hb__v' data-l='"+W(r.v)+"'>"+r.etichetta+"</div>";
+      }
+      row.onmouseenter=row.onfocus=function(){$("#det").innerHTML="<b>"+r.paese+".</b> "+r.nota};
+      HB.appendChild(row);
+    });
+    var grow=function(){[].forEach.call(HB.querySelectorAll("[data-w],[data-l]"),function(el){
+      if(el.dataset.w)el.style.width=el.dataset.w;
+      if(el.dataset.l)el.style.left=el.classList.contains("hb__v")?"calc("+el.dataset.l+" + 8px)":el.dataset.l;
+    })};
+    [].forEach.call(HB.querySelectorAll("[data-w]"),function(el){el.style.width="0"});
+    [].forEach.call(HB.querySelectorAll(".hb__v[data-l]"),function(el){el.style.left="8px"});
+    if(played){requestAnimationFrame(function(){requestAnimationFrame(grow)})}
+    var it=rs.filter(function(r){return r.paese==="Italia"})[0];
+    $("#det").innerHTML="<b>Italia.</b> "+it.nota;
+    HB.grow=grow;
+    R.scheduleHeight();
+  }
+  document.querySelectorAll(".mode").forEach(function(b){b.onclick=function(){draw(b.dataset.v)}});
+  draw("sondaggi");
+  R.onFirstView(HB,function(){played=true;HB.grow()});
+}).catch(function(e){R.fail(".radar",e)});
+})();
+</script>
+</body>
+</html>

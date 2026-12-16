@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Più di un terzo delle denunce arriva dopo almeno sedici anni – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+.cols{display:flex;align-items:flex-end;gap:10px;height:170px;margin-top:18px;border-bottom:1px solid var(--ink)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;cursor:default}
+.col__b{width:100%;max-width:90px;height:0;background:var(--grey-3);border-radius:2px 2px 0 0;transition:height .75s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.col__b.is-blue{background:var(--blue)}
+.col__v{font-size:13px;font-weight:600;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.col__l{display:flex;gap:10px;margin-top:6px}.col__l span{flex:1;text-align:center;font-size:12px;color:var(--ink-2);line-height:1.25}
+.stack{display:flex;height:34px;margin-top:14px;gap:2px}
+.stack div{height:100%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;color:var(--on-dark);width:0;transition:width .75s cubic-bezier(.2,.8,.2,1);overflow:hidden;white-space:nowrap}
+.stack div:first-child{border-radius:2px 0 0 2px}.stack div:last-child{border-radius:0 2px 2px 0}
+.stack .s3{background:var(--blue-1)}.stack .s2{background:var(--blue-3)}.stack .s1{background:var(--blue-5);color:var(--on-light)}
+.stack-l{display:flex;gap:2px;font-size:12px;color:var(--ink-2);margin-top:4px}.stack-l span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.kids{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;max-width:300px;margin-top:14px}
+.kid svg{display:block;width:100%;height:auto}.kid path,.kid circle{fill:var(--grey-5);transition:fill .5s}
+.kid.m path,.kid.m circle{fill:var(--blue)}
+.kid.f path,.kid.f circle{fill:var(--grey-3)}
+.two{display:grid;grid-template-columns:1.4fr 1fr;gap:28px;margin-top:28px}
+@media (max-width:559px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="radar">
+<header>
+  <h1 class="r-title" id="title">Più di un terzo delle denunce arriva dopo almeno sedici anni</h1>
+  <p class="r-sub">Segnalazioni di abusi su minori raccolte dalle diocesi tra il 2001 e il 2021: tempo trascorso dal primo fatto, andamento nel tempo e profilo delle vittime</p>
+</header>
+
+<svg class="art" viewBox="0 0 320 96" aria-hidden="true">
+  <path class="ln" d="M6 90H314"/>
+  <g transform="translate(70 14)"><circle class="ln" cx="34" cy="38" r="32" style="fill:var(--tip-bg)"/><path class="ln" d="M34 10v4M34 62v4M6 38h4M58 38h4"/>
+  <path class="ln tick" d="M34 38V18" style="stroke:var(--grey-2)"/><path class="ln tickf" d="M34 38V12" style="stroke:var(--blue);stroke-width:2"/><circle cx="34" cy="38" r="2.5" fill="currentColor"/></g>
+  <g transform="translate(176 20)">
+    <rect class="paper" x="0" y="8" width="70" height="60" rx="3"/><path class="ln" d="M0 22h70M16 2v12M54 2v12"/>
+    <g class="slide" style="--dx:0px"><rect x="8" y="30" width="10" height="8" rx="1" class="gr5"/><rect x="22" y="30" width="10" height="8" rx="1" class="gr5"/><rect x="36" y="30" width="10" height="8" rx="1" class="gr5"/><rect x="50" y="30" width="10" height="8" rx="1" class="gr5"/>
+    <rect x="8" y="44" width="10" height="8" rx="1" class="gr5"/><rect x="22" y="44" width="10" height="8" rx="1" class="gr5"/><rect x="36" y="44" width="10" height="8" rx="1" class="gr5"/><rect x="50" y="44" width="10" height="8" rx="1" class="bl blink"/></g>
+  </g>
+</svg>
+
+<div class="r-chart">
+  <p class="r-chart__head">Quanto tempo passa prima della segnalazione</p>
+  <p class="r-chart__sub">Tempo tra il primo fatto e la segnalazione alla diocesi, in percentuale dei casi per cui è noto (274)</p>
+  <div class="hb" id="wait"></div>
+</div>
+
+<div class="two">
+  <div class="r-chart" style="margin:0">
+    <p class="r-chart__head">Le segnalazioni crescono</p>
+    <p class="r-chart__sub">Quota del totale per periodo in cui sono arrivate</p>
+    <div class="cols" id="per"></div><div class="col__l" id="perl"></div>
+  </div>
+  <div class="r-chart" style="margin:0">
+    <p class="r-chart__head" id="sexh">Sette vittime su dieci sono maschi</p>
+    <p class="r-chart__sub">Ogni figura è il 10% delle vittime descritte</p>
+    <div class="kids" id="kids" role="img"></div>
+    <div class="pills"><span><i class="sw c1"></i>Maschi</span><span><i class="sw c3"></i>Femmine</span></div>
+  </div>
+</div>
+
+<div class="r-chart">
+  <p class="r-chart__head">Quanti anni avevano al primo abuso</p>
+  <p class="r-chart__sub">Quota delle vittime per età al momento del primo fatto</p>
+  <div class="stack" id="age" role="img"></div><div class="stack-l" id="agel"></div>
+</div>
+
+<p class="r-note">Gli autori dello studio leggono l'aumento delle segnalazioni come segno di maggiore fiducia nei sistemi di tutela e di maggiore attenzione pubblica, e precisano che non rappresenta una crescita dei fatti. Le ricerche negli Stati Uniti, in Australia, in Germania, in Francia e in Svizzera trovano la stessa prevalenza di vittime maschi; lo studio la collega alle occasioni di contatto nei contesti pastorali e ricorda che la letteratura scientifica non considera l'orientamento sessuale una variabile che spieghi gli abusi.</p>
+<footer class="r-foot"><span>Fonte: CEI, Studio pilota sugli archivi diocesani italiani (2026)</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+var KID="<svg viewBox='0 0 12 18'><circle cx='6' cy='4' r='3.4'/><path d='M1.5 18c0-6 2-9 4.5-9s4.5 3 4.5 9z'/></svg>";
+R.loadCSV("../data/tempi.csv").then(function(rows){
+  rows.forEach(function(r){r.q=R.num(r.quota)});
+  var g=function(k){return rows.filter(function(r){return r.gruppo===k})};
+  // attesa
+  var W=g("attesa"),late=d3.sum(W.slice(3),function(r){return r.q}),mx=d3.max(W,function(r){return r.q}),H=$("#wait");
+  H.setAttribute("role","img");H.setAttribute("aria-label",W.map(function(r){return r.classe+" "+R.fmt(r.q,1)+"%"}).join("; "));
+  W.forEach(function(r,i){var e=document.createElement("div");e.className="hb__r";
+    e.innerHTML="<div class='hb__l'>"+r.classe+"</div><div class='hb__t'><div class='hb__b "+(i>=3?"is-blue":"")+"' data-w='"+(r.q/mx*80)+"%'></div><div class='hb__v' data-l='"+(r.q/mx*80)+"%'>"+R.fmt(r.q,1)+"%</div></div>";H.appendChild(e)});
+  // periodo
+  var Pd=g("periodo"),pm=d3.max(Pd,function(r){return r.q});
+  $("#per").setAttribute("role","img");$("#per").setAttribute("aria-label",Pd.map(function(r){return r.classe+" "+R.fmt(r.q,1)+"%"}).join("; "));
+  Pd.forEach(function(r,i){var c=document.createElement("div");c.className="col";c.innerHTML="<div class='col__v'>"+R.fmt(r.q,1)+"%</div><div class='col__b"+(i===Pd.length-1?" is-blue":"")+"' data-h='"+(r.q/pm*82)+"%'></div>";$("#per").appendChild(c);
+    var l=document.createElement("span");l.textContent=r.classe;$("#perl").appendChild(l)});
+  // sesso
+  var M=g("sesso")[0].q,K=$("#kids");K.setAttribute("aria-label",R.fmt(M)+"% delle vittime sono maschi");
+  for(var i=0;i<10;i++){var s=document.createElement("span");s.className="kid";s.innerHTML=KID;K.appendChild(s)}
+  // età
+  var A=g("eta");$("#age").setAttribute("aria-label",A.map(function(r){return r.classe+" "+R.fmt(r.q,1)+"%"}).join("; "));
+  A.forEach(function(r,i){var d=document.createElement("div");d.className="s"+(i+1);d.dataset.w=r.q+"%";d.textContent=R.fmt(r.q,1)+"%";d.title=r.classe;$("#age").appendChild(d);
+    var l=document.createElement("span");l.style.width=r.q+"%";l.textContent=r.classe.replace("Da ","");$("#agel").appendChild(l)});
+  function play(){
+    [].forEach.call(document.querySelectorAll("[data-w]"),function(e){e.style.width=e.dataset.w});
+    [].forEach.call(document.querySelectorAll(".hb__v[data-l]"),function(e){e.style.left="calc("+e.dataset.l+" + 8px)"});
+    [].forEach.call(document.querySelectorAll("[data-h]"),function(e){e.style.height=e.dataset.h});
+    [].forEach.call(K.querySelectorAll(".kid"),function(k,i){setTimeout(function(){k.className="kid "+(i<Math.round(M/10)?"m":"f")},R.reduced?0:300+i*90)});
+  }
+  [].forEach.call(document.querySelectorAll(".hb__v"),function(e){e.style.left="8px"});
+  if(R.reduced)play();else R.onFirstView(H,play);
+  R.scheduleHeight();
+}).catch(function(e){R.fail(".radar",e)});
+})();
+</script>
+</body>
+</html>

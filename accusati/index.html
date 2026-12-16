@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Che cosa è successo ai 356 accusati – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+.ppl{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin-top:16px;max-width:640px}
+@media (max-width:519px){.ppl{grid-template-columns:repeat(20,1fr)}}
+.pp{display:block;width:100%;height:auto}
+.pp path,.pp circle{fill:var(--grey-5);transition:fill .5s}
+.pp.c1 path,.pp.c1 circle{fill:var(--blue)}.pp.c2 path,.pp.c2 circle{fill:var(--blue-4)}
+.pp.c3 path,.pp.c3 circle{fill:var(--grey-3)}.pp.cr path,.pp.cr circle{fill:var(--red)}
+.ppl .pp{transition:opacity .35s,transform .35s}
+.ppl.wait .pp{opacity:0;transform:translateY(6px)}
+.pills span{cursor:default}
+</style>
+</head>
+<body>
+<main class="radar">
+<header>
+  <h1 class="r-title" id="title">Un accusato su tre è arrivato davanti a un giudice italiano</h1>
+  <p class="r-sub">I presunti autori di abusi su minori segnalati alle diocesi tra il 2001 e il 2021. Ogni figura è una persona. Scegli che cosa guardare</p>
+</header>
+<div class="seg" id="seg">
+  <button data-v="giustizia" aria-pressed="true">Giustizia italiana</button>
+  <button data-v="canonico" aria-pressed="false">Giustizia della Chiesa</button>
+  <button data-v="dopo" aria-pressed="false">Dopo la segnalazione</button>
+  <button data-v="oggi" aria-pressed="false">Che cosa fanno oggi</button>
+</div>
+<div class="r-big"><span class="r-big__num" id="big">0</span><span class="r-big__label" id="bigl"></span></div>
+<div class="ppl wait" id="ppl" role="img"></div>
+<div class="pills" id="pills"></div>
+<p class="detail" id="det"></p>
+<p class="r-note">Sono presunti autori: tra loro ci sono anche persone assolte o mai processate. Le percentuali di «Che cosa fanno oggi» si riferiscono al momento in cui le diocesi hanno compilato le schede, nel 2025.</p>
+<footer class="r-foot"><span>Fonte: CEI, Studio pilota sugli archivi diocesani italiani (2026)</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+var P="<svg class='pp' viewBox='0 0 12 16'><circle cx='6' cy='4' r='3.2'/><path d='M1 16c0-5.5 2.2-8 5-8s5 2.5 5 8z'/></svg>";
+var CLS={"1":"c1","2":"c2","3":"c3","0":"c0"};
+var TXT={
+  giustizia:{big:function(n,t){return n},lab:"presunti autori hanno avuto almeno un provvedimento della magistratura italiana, il ",det:"Il rapporto conta 166 provvedimenti per queste persone, perché la stessa persona può comparire in primo grado, in appello e in Cassazione. Tra gli esiti ci sono <b>84 condanne alla reclusione</b>, anche non definitive, 18 assoluzioni, 13 archiviazioni e 9 prescrizioni: con questo conteggio non si può sapere quante persone abbiano una condanna definitiva. Al momento della rilevazione i detenuti erano <b>quattro</b>."},
+  canonico:{lab:"presunti autori hanno ricevuto un provvedimento dall'autorità ecclesiastica, il ",det:"Il 16,6% dei presunti autori è stato dimesso dallo stato clericale e il 7,9% sospeso dal ministero. Secondo lo studio, sono tutti casi in cui il processo canonico si è chiuso con una condanna o, in una piccola parte, senza che i fatti fossero accertati con certezza."},
+  dopo:{lab:"presunti autori sono stati trasferiti in un altro luogo dopo la segnalazione, il ",det:"Nel rapporto vaticano del 3 dicembre le vittime ascoltate indicano il trasferimento dei responsabili in altre parrocchie tra le pratiche del passato; la Commissione chiede che ogni trasferimento sia accompagnato da una consegna scritta delle informazioni. Lo studio CEI non dice quanti spostamenti siano stati misure cautelari."},
+  oggi:{lab:"presunti autori esercitano ancora il ministero, il ",det:"Il 29,8% è morto o in pensione, quota che lo studio collega ai fatti più lontani nel tempo. Chi esercita ancora il ministero lo fa in una parrocchia o in un altro luogo di ministero, oppure con incarichi amministrativi o fuori dalle parrocchie."}
+};
+R.loadCSV("../data/accusati.csv").then(function(rows){
+  rows.forEach(function(r){r.n=R.num(r.n)});
+  var N=d3.sum(rows.filter(function(r){return r.vista==="oggi"}),function(r){return r.n});
+  var G=$("#ppl"),frag=document.createDocumentFragment();
+  for(var i=0;i<N;i++){var s=document.createElement("span");s.innerHTML=P;s.firstChild.style.transitionDelay=(R.reduced?0:i*3)+"ms";frag.appendChild(s.firstChild)}
+  G.appendChild(frag);
+  var figs=G.querySelectorAll(".pp"),first=true;
+  function show(view){
+    [].forEach.call(document.querySelectorAll("#seg button"),function(b){b.setAttribute("aria-pressed",b.dataset.v===view)});
+    var rs=rows.filter(function(r){return r.vista===view}),k=0,hi=0;
+    rs.forEach(function(r){
+      var c=CLS[r.evidenza]||"c0";
+      for(var j=0;j<r.n;j++){var f=figs[k++];f.setAttribute("class","pp "+c);f.style.transitionDelay=first?f.style.transitionDelay:(R.reduced?0:k*1.5)+"ms"}
+      if(r.evidenza==="1")hi+=r.n;
+    });
+    G.setAttribute("aria-label",rs.map(function(r){return r.categoria+": "+r.n}).join("; "));
+    $("#pills").innerHTML=rs.map(function(r){return"<span><i class='sw "+(CLS[r.evidenza]||"c0")+"'></i>"+r.categoria+" <b>"+R.fmt(r.n)+"</b> ("+R.fmt(R.num(r.quota),1)+"%)</span>"}).join("");
+    var t=TXT[view],q=d3.sum(rs.filter(function(r){return r.evidenza==="1"}),function(r){return R.num(r.quota)});
+    R.countUp(d3.select("#big"),hi,function(n){return R.fmt(n)},played?"play":"pre");
+    $("#bigl").textContent=t.lab+R.fmt(q,1)+"% del totale";
+    $("#det").innerHTML=t.det;
+    cur=view;first=false;R.scheduleHeight();
+  }
+  var played=R.reduced,cur="giustizia";
+  document.querySelectorAll("#seg button").forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
+  show("giustizia");
+  if(R.reduced)G.classList.remove("wait");
+  else R.onFirstView(G,function(){played=true;G.classList.remove("wait");show(cur)});
+}).catch(function(e){R.fail(".radar",e)});
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+/* Abusi nella Chiesa – componenti condivisi (sopra radar.css) */
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 4px}
+.seg button{font:600 13px var(--sans);color:var(--ink);background:transparent;border:1px solid var(--grey-light);border-radius:999px;padding:8px 14px;cursor:pointer;text-align:left;transition:background .2s,color .2s,border-color .2s}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.seg button:focus-visible,.hit-el:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+
+/* illustrazioni a tratto */
+.art{display:block;width:100%;max-width:440px;height:auto;margin:18px auto 4px;color:var(--ink);overflow:visible}
+.art .ln{fill:none;stroke:currentColor;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.art .lt{fill:none;stroke:var(--grey-4);stroke-width:1.6;stroke-linecap:round}
+.art .paper{fill:var(--tip-bg);stroke:currentColor;stroke-width:1.6;stroke-linejoin:round}
+.art .bl{fill:var(--blue)}.art .bl4{fill:var(--blue-4)}.art .gr4{fill:var(--grey-4)}.art .gr5{fill:var(--grey-5)}
+.art .type{fill:none;stroke:var(--blue);stroke-width:2;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:type 6s ease-in-out infinite}
+.art .type.d2{animation-delay:.6s}.art .type.d3{animation-delay:1.2s}.art .type.d4{animation-delay:1.8s}
+@keyframes type{0%,5%{stroke-dashoffset:1}25%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:0;opacity:0}}
+.art .pop{transform-box:fill-box;transform-origin:center;animation:pop 6s ease-in-out infinite}
+.art .pop.d2{animation-delay:.5s}.art .pop.d3{animation-delay:1s}.art .pop.d4{animation-delay:1.5s}
+@keyframes pop{0%,30%{transform:scale(0);opacity:0}40%,85%{transform:scale(1);opacity:1}100%{transform:scale(1);opacity:0}}
+.art .fade{animation:fade 6s ease-in-out infinite}
+@keyframes fade{0%,45%{opacity:0}55%,85%{opacity:1}100%{opacity:0}}
+.art .f{animation:float 3s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-4px)}}
+.art .blink{animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{50%{opacity:.2}}
+.art .slide{animation:slide 5s ease-in-out infinite}
+@keyframes slide{0%,10%{transform:translateX(0)}40%,70%{transform:translateX(var(--dx,40px))}100%{transform:translateX(0)}}
+.art .tick{transform-box:fill-box;transform-origin:50% 100%;animation:turn 4s linear infinite}
+.art .tickf{transform-box:fill-box;transform-origin:50% 100%;animation:turn 1s linear infinite}
+@keyframes turn{to{transform:rotate(360deg)}}
+.art .sway{transform-box:fill-box;transform-origin:50% 0;animation:sway 3s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}
+
+/* icone di riga */
+.ic{flex:none;width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* barre HTML */
+.hb{margin-top:14px}
+.hb__r{display:grid;grid-template-columns:minmax(0,34%) 1fr;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule);transition:opacity .2s;cursor:default}
+.hb__l{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.25}
+.hb__l small{display:block;font-weight:400;font-size:12px;color:var(--ink-2)}
+.hb__t{position:relative;height:24px}
+.hb__b{position:absolute;left:0;top:4px;height:16px;border-radius:0 2px 2px 0;background:var(--grey-3);transition:width .75s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.hb__b.is-blue{background:var(--blue)}.hb__b.is-red{background:var(--red)}
+.hb__b.is-light{background:var(--blue-5)}
+.hb__b.is-hatch{background:repeating-linear-gradient(135deg,var(--blue-4) 0 2px,transparent 2px 5px);border:1px solid var(--blue-4)}
+.hb__b.is-empty{background:transparent;border:1px dashed var(--grey-3);width:44px!important}
+.hb__v{position:absolute;top:4px;font-size:13px;font-weight:600;line-height:16px;white-space:nowrap;font-variant-numeric:tabular-nums;transition:left .75s cubic-bezier(.2,.8,.2,1),opacity .3s}
+.hb__v.is-muted{color:var(--ink-2);font-weight:500}
+.hb:hover .hb__r{opacity:.35}.hb:hover .hb__r:hover{opacity:1}
+@media (max-width:519px){.hb__r{grid-template-columns:1fr;gap:4px}}
+
+/* riquadro di dettaglio */
+.detail{font-size:13px;line-height:1.45;margin:14px 0 0;min-height:3.2em;border-left:3px solid var(--blue);padding-left:10px}
+
+/* pallini (waffle) */
+.dots{display:grid;gap:3px;margin-top:14px}
+.dot{aspect-ratio:1;border-radius:50%;background:var(--grey-5);transition:background-color .5s,transform .5s,opacity .5s}
+.dots.wait .dot{opacity:0;transform:scale(.3)}
+.dot.c1{background:var(--blue)}.dot.c2{background:var(--blue-4)}.dot.c3{background:var(--grey-3)}.dot.cr{background:var(--red)}
+
+/* legenda a pastiglie */
+.pills{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 0 0;font-size:13px}
+.pills span{display:inline-flex;align-items:center;gap:6px}
+.pills b{font-variant-numeric:tabular-nums}
+.sw.c1{background:var(--blue)}.sw.c2{background:var(--blue-4)}.sw.c3{background:var(--grey-3)}.sw.c0{background:var(--grey-5)}.sw.cr{background:var(--red)}
+
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

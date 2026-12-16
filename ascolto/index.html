@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I centri di ascolto delle diocesi – Radar QN</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;500;600;700&family=Newsreader:opsz,wght@6..72,400;6..72,700&display=swap">
+<link rel="stylesheet" href="../assets/radar.css">
+<link rel="stylesheet" href="../assets/extra.css">
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script src="../assets/radar.js"></script>
+<style>
+.doors{display:grid;grid-template-columns:repeat(26,1fr);gap:4px;margin-top:14px}
+@media (max-width:519px){.doors{grid-template-columns:repeat(13,1fr)}}
+.door svg{display:block;width:100%;height:auto}
+.door rect{fill:var(--grey-5);transition:fill .5s}
+.door circle{fill:var(--bg)}
+.door.on rect{fill:var(--blue)}
+.doors.wait .door{opacity:0;transform:scale(.6)}
+.door{transition:opacity .35s,transform .35s}
+.cols{display:flex;align-items:flex-end;gap:12px;height:190px;margin-top:22px;border-bottom:1px solid var(--ink)}
+.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative}
+.col__b{width:100%;max-width:72px;height:0;display:flex;flex-direction:column;justify-content:flex-end;transition:height .75s cubic-bezier(.2,.8,.2,1)}
+.col__b i{display:block;background:var(--grey-3);flex:1;border-radius:2px 2px 0 0}
+.col__b i.v{flex:none;background:var(--red);border-radius:0;margin-top:2px}
+.col__v{font-size:13px;font-weight:600;margin-bottom:4px;font-variant-numeric:tabular-nums}
+.col__l{display:flex;gap:12px;margin-top:6px}.col__l span{flex:1;text-align:center;font-size:12px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<main class="radar">
+<header>
+  <h1 class="r-title" id="title">Nel 2024 63 centri di ascolto su 103 non hanno ricevuto nessuno</h1>
+  <p class="r-sub">Centri di ascolto diocesani per la tutela dei minori e contatti ricevuti, secondo la rilevazione della CEI</p>
+</header>
+
+<div class="r-chart">
+  <p class="r-chart__head" id="dh">I centri nel 2024</p>
+  <p class="r-chart__sub">Ogni porta è un centro di ascolto</p>
+  <div class="doors wait" id="doors" role="img"></div>
+  <div class="pills"><span><i class="sw c1"></i><b id="k1"></b></span><span><i class="sw c0"></i><b id="k0"></b></span></div>
+</div>
+
+<div class="r-chart">
+  <p class="r-chart__head">I contatti ricevuti dai centri</p>
+  <p class="r-chart__sub">Persone che si sono rivolte ai centri per qualsiasi motivo, anche solo per informazioni</p>
+  <div class="cols" id="cols"></div><div class="col__l" id="coll"></div>
+  <div class="r-key"><span><i class="sw" style="background:var(--grey-3)"></i>Tutti i contatti</span><span><i class="sw" style="background:var(--red)"></i>Contatti di presunte vittime nel 2024</span></div>
+</div>
+<p class="detail" id="det"></p>
+<p class="r-note">Un contatto non corrisponde a una segnalazione di abuso. Sono questi i dati sull'Italia ripresi dal rapporto della Pontificia commissione per la tutela dei minori del 3 dicembre, che avverte che riflettono una prospettiva istituzionale. Il numero dei centri censiti cambia da un anno all'altro.</p>
+<footer class="r-foot"><span>Fonte: CEI, Terza rilevazione sulla rete territoriale per la tutela dei minori (2025)</span><span>Elaborazione Radar – QN</span></footer>
+</main>
+<script>
+(function(){
+var R=Radar,$=function(s){return document.querySelector(s)};
+var D="<svg viewBox='0 0 12 18'><rect x='1' y='1' width='10' height='17' rx='5' ry='4'/><circle cx='8.4' cy='10.5' r='0.9'/></svg>";
+R.loadCSV("../data/ascolto.csv").then(function(rows){
+  rows.forEach(function(r){["anno","contatti","centri_zero","centri_totali","contatti_vittime"].forEach(function(k){r[k]=R.num(r[k])})});
+  var L=rows[rows.length-1],zero=L.centri_zero,tot=L.centri_totali,act=tot-zero;
+  $("#title").textContent="Nel "+L.anno+" "+zero+" centri di ascolto su "+tot+" non hanno ricevuto nessuno";
+  $("#dh").textContent="I centri nel "+L.anno;
+  $("#k1").textContent=act+" con almeno un contatto";$("#k0").textContent=zero+" senza contatti";
+  var Dd=$("#doors");Dd.setAttribute("aria-label",zero+" centri su "+tot+" senza contatti nel "+L.anno);
+  for(var i=0;i<tot;i++){var s=document.createElement("span");s.className="door";s.innerHTML=D;s.style.transitionDelay=(R.reduced?0:i*10)+"ms";Dd.appendChild(s)}
+  var doors=Dd.querySelectorAll(".door");
+  // colonne
+  var mx=d3.max(rows,function(r){return r.contatti}),C=$("#cols");
+  C.setAttribute("aria-label","Contatti: "+rows.map(function(r){return r.anno+" "+r.contatti}).join(", "));C.setAttribute("role","img");
+  rows.forEach(function(r){
+    var c=document.createElement("div");c.className="col";
+    var v=r.contatti_vittime?"<i class='v' style='height:"+(r.contatti_vittime/r.contatti*100)+"%'></i>":"";
+    c.innerHTML="<div class='col__v'>"+R.fmt(r.contatti)+"</div><div class='col__b' data-h='"+(r.contatti/mx*82)+"%'><i></i>"+v+"</div>";
+    c.onmouseenter=function(){$("#det").innerHTML="<b>"+r.anno+"</b>: "+R.fmt(r.contatti)+" contatti; "+r.centri_zero+" centri su "+r.centri_totali+" senza contatti"+(r.contatti_vittime?". Contatti di presunte vittime: <b>"+r.contatti_vittime+"</b>":"")+"."};
+    C.appendChild(c);var l=document.createElement("span");l.textContent=r.anno;$("#coll").appendChild(l);
+  });
+  $("#det").innerHTML="Nel "+L.anno+" i contatti di presunte vittime sono stati <b>"+L.contatti_vittime+"</b> su "+R.fmt(L.contatti)+". Passa sopra un anno per i dettagli.";
+  function play(){Dd.classList.remove("wait");[].forEach.call(C.querySelectorAll("[data-h]"),function(e){e.style.height=e.dataset.h});
+    setTimeout(function(){[].forEach.call(doors,function(d,i){d.style.transitionDelay="0ms";setTimeout(function(){if(i<act)d.classList.add("on")},R.reduced?0:i*12)})},R.reduced?0:900)}
+  if(R.reduced)play();else R.onFirstView(Dd,play);
+}).catch(function(e){R.fail(".radar",e)});
+})();
+</script>
+</body>
+</html>

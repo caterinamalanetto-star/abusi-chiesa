@@ -1,0 +1,10 @@
+vista;paese;periodo;valore;valore_min;etichetta;nota
+sondaggi;Francia;1950-2020;0,82;;0,82% degli adulti;CIASE: abusi da minorenni commessi da chierici e religiosi, sondaggio su 28.010 persone. Stima: 216mila vittime
+sondaggi;Spagna;vita degli intervistati;0,6;;0,6% degli adulti;Defensor del Pueblo: abusi da sacerdoti o religiosi cattolici, sondaggio su 8.013 adulti. Il Difensore civico non stima un totale
+sondaggi;Italia;;;;Nessuna indagine;Non risulta alcun sondaggio sulla popolazione
+archivi;Francia;1950-2020;3200;2900;da 2.900 a 3.200;CIASE: presunti autori negli archivi, indicati come soglia minima (2,5-2,8% di circa 115mila chierici e religiosi)
+archivi;Germania;1946-2014;1670;;1.670;Studio MHG: chierici accusati nei fascicoli del personale delle 27 diocesi, il 4,4% di quelli esaminati
+archivi;Italia;segnalazioni 2001-2021;356;;356;Studio pilota CEI: schede compilate dagli incaricati di 198 diocesi su 226
+testimonianze;Portogallo;1950-2022;4815;512;512 validate, 4.815 «potenziali»;Commissione indipendente: 512 testimonianze dirette più 4.303 vittime indicate da altri testimoni; la commissione definisce la stima imprecisa
+testimonianze;Spagna;;487;;487 ascoltate;Defensor del Pueblo: vittime ascoltate direttamente
+testimonianze;Italia;;;;Nessuna commissione;Nessuna commissione indipendente o pubblica ha raccolto testimonianze
