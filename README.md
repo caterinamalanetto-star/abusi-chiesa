@@ -1,6 +1,6 @@
 # Abusi nella Chiesa – dataviz Radar QN
 
-- [Il modulo aveva spazio per due vittime](https://caterinamalanetto-star.github.io/abusi-chiesa/scheda/)
+- [La scheda della CEI registrava al massimo due vittime per ogni segnalazione](https://caterinamalanetto-star.github.io/abusi-chiesa/scheda/)
 - [Francia e Spagna hanno chiesto alla popolazione, l'Italia no](https://caterinamalanetto-star.github.io/abusi-chiesa/contare/)
 - [Segnalazioni e popolazione per area](https://caterinamalanetto-star.github.io/abusi-chiesa/aree/)
 - [Che cosa è successo ai presunti autori](https://caterinamalanetto-star.github.io/abusi-chiesa/accusati/)
