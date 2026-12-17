@@ -13,9 +13,11 @@
 .doors{display:grid;grid-template-columns:repeat(26,1fr);gap:4px;margin-top:14px}
 @media (max-width:519px){.doors{grid-template-columns:repeat(13,1fr)}}
 .door svg{display:block;width:100%;height:auto}
-.door rect{fill:var(--grey-5);transition:fill .5s}
-.door circle{fill:var(--bg)}
-.door.on rect{fill:var(--blue)}
+.door .fr,.door .fl{fill:none;stroke:var(--grey-3);stroke-width:1.2;stroke-linecap:round}
+.door .dr{fill:var(--grey-5);transition:fill .5s}
+.door .pn{fill:none;stroke:var(--grey-4);stroke-width:.8;transition:stroke .5s}
+.door .kn{fill:var(--grey-3)}
+.door.on .dr{fill:var(--blue)}.door.on .pn{stroke:var(--blue-3)}.door.on .kn{fill:var(--bg)}
 .doors.wait .door{opacity:0;transform:scale(.6)}
 .door{transition:opacity .35s,transform .35s}
 .cols{display:flex;align-items:flex-end;gap:12px;height:190px;margin-top:22px;border-bottom:1px solid var(--ink)}
@@ -54,7 +56,7 @@
 <script>
 (function(){
 var R=Radar,$=function(s){return document.querySelector(s)};
-var D="<svg viewBox='0 0 12 18'><rect x='1' y='1' width='10' height='17' rx='5' ry='4'/><circle cx='8.4' cy='10.5' r='0.9'/></svg>";
+var D="<svg viewBox='0 0 14 20'><path class='fr' d='M1 19.5V1h12v18.5'/><rect class='dr' x='3' y='3' width='8' height='16.5' rx='.6'/><path class='pn' d='M4.6 5h4.8v4.5H4.6zM4.6 11.5h4.8v6H4.6z'/><circle class='kn' cx='9.4' cy='11' r='.9'/><path class='fl' d='M0 19.5h14'/></svg>";
 R.loadCSV("../data/ascolto.csv").then(function(rows){
   rows.forEach(function(r){["anno","contatti","centri_zero","centri_totali","contatti_vittime"].forEach(function(k){r[k]=R.num(r[k])})});
   var L=rows[rows.length-1],zero=L.centri_zero,tot=L.centri_totali,act=tot-zero;

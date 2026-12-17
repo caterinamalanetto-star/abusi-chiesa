@@ -18,6 +18,10 @@
 .card .g{fill:none;stroke:var(--blue-4);stroke-width:1.4;stroke-dasharray:2 2}
 .cards.wait .card{opacity:0;transform:translateY(-10px)}
 .card{transition:opacity .4s,transform .4s}
+.art .scr{fill:none;stroke:var(--blue);stroke-width:1.6;stroke-linecap:round;stroke-dasharray:1;stroke-dashoffset:1;animation:scr 6s ease-in-out infinite}
+.art .pen{animation:pen 6s ease-in-out infinite}
+@keyframes scr{0%,40%{stroke-dashoffset:1}80%{stroke-dashoffset:0}95%{stroke-dashoffset:0;opacity:1}100%{stroke-dashoffset:0;opacity:0}}
+@keyframes pen{0%,40%{transform:translateX(0)}80%,92%{transform:translateX(64px)}100%{transform:translateX(0)}}
 .tre{grid-template-columns:repeat(40,1fr);gap:2px}
 @media (max-width:519px){.tre{grid-template-columns:repeat(27,1fr)}}
 </style>
@@ -29,26 +33,29 @@
   <p class="r-sub">Studio pilota della CEI sugli archivi diocesani: le schede compilate dagli incaricati delle diocesi per le segnalazioni arrivate tra il 2001 e il 2021</p>
 </header>
 
-<svg class="art" viewBox="0 0 320 120" aria-hidden="true">
-  <path class="ln" d="M6 114H314"/>
-  <g class="f">
-    <rect class="paper" x="96" y="6" width="128" height="104" rx="3"/>
-    <path class="lt" d="M108 20H170"/>
-    <path class="type" pathLength="1" d="M108 20H170"/>
-    <path class="lt" d="M108 30H200"/>
-    <path class="type d2" pathLength="1" d="M108 30H200"/>
-    <rect x="108" y="42" width="30" height="40" rx="2" class="gr5"/>
-    <g class="pop"><circle cx="123" cy="54" r="5" class="bl"/><path d="M114 76c0-8 4-13 9-13s9 5 9 13z" class="bl"/></g>
-    <rect x="145" y="42" width="30" height="40" rx="2" class="gr5"/>
-    <g class="pop d2"><circle cx="160" cy="54" r="5" class="bl"/><path d="M151 76c0-8 4-13 9-13s9 5 9 13z" class="bl"/></g>
-    <rect x="182" y="42" width="30" height="40" rx="2" fill="none" stroke="var(--grey-3)" stroke-dasharray="3 3"/>
-    <g class="fade"><circle cx="197" cy="54" r="5" fill="none" stroke="var(--blue-4)" stroke-dasharray="2 2"/><path d="M188 76c0-8 4-13 9-13s9 5 9 13z" fill="none" stroke="var(--blue-4)" stroke-dasharray="2 2"/></g>
-    <path class="lt" d="M108 94H150"/>
-    <text x="152" y="97" font-size="9" fill="var(--ink-2)">altre vittime?</text>
-    <rect x="208" y="89" width="9" height="9" rx="1.5" fill="none" stroke="currentColor"/>
-    <path class="type d3" pathLength="1" d="M210 93l2 3 4-6" style="stroke-width:1.6"/>
-  </g>
-  <g class="sway"><path class="ln" d="M262 30l-26 64" /><path d="M233 100l3-6 3 1z" fill="currentColor"/></g>
+<svg class="art" viewBox="0 0 320 150" aria-hidden="true">
+  <rect x="70" y="12" width="170" height="132" rx="6" class="gr5" stroke="currentColor" stroke-width="1.6"/>
+  <rect class="paper" x="80" y="24" width="150" height="114" rx="2"/>
+  <rect x="128" y="5" width="54" height="15" rx="3" fill="currentColor"/>
+  <circle cx="155" cy="12.5" r="2.5" style="fill:var(--bg)"/>
+  <text x="155" y="37" text-anchor="middle" font-size="7.5" font-weight="700" letter-spacing=".6" fill="currentColor">SCHEDA DI RILEVAZIONE</text>
+  <rect x="88" y="44" width="40" height="38" rx="2" class="gr5"/>
+  <g class="pop"><circle cx="108" cy="56" r="6" class="bl"/><path d="M97 80c0-10 5-15 11-15s11 5 11 15z" class="bl"/></g>
+  <rect x="135" y="44" width="40" height="38" rx="2" class="gr5"/>
+  <g class="pop d2"><circle cx="155" cy="56" r="6" class="bl"/><path d="M144 80c0-10 5-15 11-15s11 5 11 15z" class="bl"/></g>
+  <rect x="182" y="44" width="40" height="38" rx="2" fill="none" stroke="var(--grey-3)" stroke-width="1.2" stroke-dasharray="3 3"/>
+  <text x="202" y="72" text-anchor="middle" font-size="24" font-weight="700" fill="var(--grey-3)" class="blink">?</text>
+  <g font-size="7" fill="var(--ink-2)" text-anchor="middle"><text x="108" y="92">Vittima 1</text><text x="155" y="92">Vittima 2</text><text x="202" y="92">Altre?</text></g>
+  <path class="lt" d="M90 131H220" style="stroke:var(--grey-5)"/>
+  <path class="scr" pathLength="1" d="M92 130c3-6 6-6 8 0s5 6 8 0 6-6 8 0 5 6 8 0 6-6 8 0 5 6 8 0 6-6 8 0 5 6 8 0"/>
+  <g class="pen"><g transform="translate(92 130) rotate(50) scale(.75)">
+    <path d="M-4.5 -14 L0 0 L4.5 -14 Z" style="fill:var(--tip-bg)" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+    <path d="M-1.4 -4.4 L0 0 L1.4 -4.4 Z" fill="currentColor"/>
+    <rect x="-5" y="-24" width="10" height="10" rx="1" fill="var(--grey-2)"/>
+    <rect x="-5" y="-70" width="10" height="46" rx="2" class="bl"/>
+    <rect x="-5.6" y="-74" width="11.2" height="7" rx="3" fill="currentColor"/>
+    <path d="M5 -70 h3 v26 l-3 3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g></g>
 </svg>
 
 <div class="r-big">
