@@ -9,7 +9,7 @@
 
 Dati in `data/` (CSV con `;` e virgola decimale).
 
-Fonti: CEI, Studio pilota sugli archivi diocesani italiani (2026); CEI, Terza rilevazione sulla rete territoriale per la tutela dei minori (2025); rapporto finale sulla diocesi di Treviri (2026); CIASE (2021); studio MHG (2018); Defensor del Pueblo (2023); Commissione indipendente portoghese (2023); Istat, popolazione residente al 1° gennaio 2025.
+Fonti: CEI, Studio pilota sugli archivi diocesani italiani (2026); CEI, Terza rilevazione sulla rete territoriale per la tutela dei minori (2025); rapporto finale sulla diocesi di Treviri (2026); CIASE (2021); studio MHG (2018); Defensor del Pueblo (2023); Commissione indipendente portoghese (2023); Istat, popolazione residente al 31 dicembre 2025 (dati provvisori).
 
 Trasformazioni:
 - `accusati.csv`, vista «oggi»: i numeri di persone sono ricavati dalle percentuali dello studio su 356 presunti autori; «Le carte non lo dicono o altro» unisce 7,3% e 0,3%.
