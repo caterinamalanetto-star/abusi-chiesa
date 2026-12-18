@@ -37,7 +37,7 @@
 <div class="ppl wait" id="ppl" role="img"></div>
 <div class="pills" id="pills"></div>
 <p class="detail" id="det"></p>
-<p class="r-note">Sono presunti autori: tra loro ci sono anche persone assolte o mai processate. Le percentuali di «Che cosa fanno oggi» si riferiscono al momento in cui le diocesi hanno compilato le schede, nel 2025.</p>
+<p class="r-note">Le percentuali di «Che cosa fanno oggi» si riferiscono al momento in cui le diocesi hanno compilato le schede, nel 2025.</p>
 <footer class="r-foot"><span>Fonte: CEI, Studio pilota sugli archivi diocesani italiani (2026)</span><span>Elaborazione Radar – QN</span></footer>
 </main>
 <script>
@@ -46,10 +46,10 @@ var R=Radar,$=function(s){return document.querySelector(s)};
 var P="<svg class='pp' viewBox='0 0 12 16'><circle cx='6' cy='4' r='3.2'/><path d='M1 16c0-5.5 2.2-8 5-8s5 2.5 5 8z'/></svg>";
 var CLS={"1":"c1","2":"c2","3":"c3","0":"c0"};
 var TXT={
-  giustizia:{big:function(n,t){return n},lab:"presunti autori hanno avuto almeno un provvedimento della magistratura italiana, il ",det:"Il rapporto conta 166 provvedimenti per queste persone, perché la stessa persona può comparire in primo grado, in appello e in Cassazione. Tra gli esiti ci sono <b>84 condanne alla reclusione</b>, anche non definitive, 18 assoluzioni, 13 archiviazioni e 9 prescrizioni: con questo conteggio non si può sapere quante persone abbiano una condanna definitiva. Al momento della rilevazione i detenuti erano <b>quattro</b>."},
+  giustizia:{lab:"presunti autori hanno avuto almeno un provvedimento della magistratura italiana, il ",det:"Una persona è contata una volta anche se ha avuto più provvedimenti. Al momento della rilevazione i detenuti erano <b>quattro</b>."},
   canonico:{lab:"presunti autori hanno ricevuto un provvedimento dall'autorità ecclesiastica, il ",det:"Il 16,6% dei presunti autori è stato dimesso dallo stato clericale e il 7,9% sospeso dal ministero. Secondo lo studio, sono tutti casi in cui il processo canonico si è chiuso con una condanna o, in una piccola parte, senza che i fatti fossero accertati con certezza."},
-  dopo:{lab:"presunti autori sono stati trasferiti in un altro luogo dopo la segnalazione, il ",det:"Nel rapporto vaticano del 3 dicembre le vittime ascoltate indicano il trasferimento dei responsabili in altre parrocchie tra le pratiche del passato; la Commissione chiede che ogni trasferimento sia accompagnato da una consegna scritta delle informazioni. Lo studio CEI non dice quanti spostamenti siano stati misure cautelari."},
-  oggi:{lab:"presunti autori esercitano ancora il ministero, il ",det:"Il 29,8% è morto o in pensione, quota che lo studio collega ai fatti più lontani nel tempo. Chi esercita ancora il ministero lo fa in una parrocchia o in un altro luogo di ministero, oppure con incarichi amministrativi o fuori dalle parrocchie."}
+  dopo:{lab:"presunti autori sono stati trasferiti in un altro luogo dopo la segnalazione, il ",det:"Le quote riguardano tutti i presunti autori, compresi quelli morti o in pensione."},
+  oggi:{lab:"presunti autori esercitano ancora il ministero, il ",det:"Il 29,8% è morto o in pensione, quota che lo studio collega ai fatti più lontani nel tempo."}
 };
 R.loadCSV("../data/accusati.csv").then(function(rows){
   rows.forEach(function(r){r.n=R.num(r.n)});

@@ -58,10 +58,7 @@
   </g></g>
 </svg>
 
-<div class="r-big">
-  <span class="r-big__num" id="big">385</span>
-  <span class="r-big__label" id="bigl">vittime descritte dallo studio: la prima di ogni segnalazione e, in 29 casi, una seconda. Quante siano in tutto lo studio non lo dice</span>
-</div>
+
 
 <div class="r-chart">
   <p class="r-chart__head">Quante vittime ci sono in una segnalazione</p>
@@ -71,14 +68,14 @@
 </div>
 
 <div class="r-chart">
-  <p class="r-chart__head" id="trehead">A Treviri gli storici hanno letto più di 1.800 fascicoli</p>
+  <p class="r-chart__head" id="trehead">A Treviri gli storici hanno contato ogni vittima</p>
   <p class="r-chart__sub">Diocesi di Treviri, Germania, 1946-2021. Ogni pallino è una vittima identificata</p>
   <div class="seg" id="seg"><button data-v="tutte" aria-pressed="true">Tutte le vittime</button><button data-v="intensivi" aria-pressed="false">Le vittime dei 35 autori più ricorrenti</button></div>
   <div class="dots tre wait" id="tre" role="img"></div>
   <p class="detail" id="tredet"></p>
 </div>
 
-<p class="r-note">Le ricercatrici dello studio italiano non hanno potuto consultare i fascicoli, nemmeno a campione, per motivi di privacy. I due studi coprono periodi diversi e i numeri non vanno confrontati come totali: il confronto riguarda il metodo.</p>
+<p class="r-note">I due studi coprono periodi diversi e i numeri non vanno confrontati come totali: il confronto riguarda il metodo.</p>
 <footer class="r-foot"><span>Fonte: CEI, Studio pilota sugli archivi diocesani italiani (2026); Università di Treviri, rapporto finale sulla diocesi di Treviri (2026)</span><span>Elaborazione Radar – QN</span></footer>
 </main>
 <script>
@@ -87,9 +84,6 @@ var R=Radar,$=function(s){return document.querySelector(s)};
 R.loadCSV("../data/studio.csv").then(function(rows){
   var v={};rows.forEach(function(r){v[r.voce]=R.num(r.valore)});
   var one=v.una_sola_vittima,more=100-one;
-  // big number
-  R.onFirstView($("#big"),function(){R.countUp(d3.select("#big"),v.vittime_descritte,function(n){return R.fmt(n)},"play")});
-  $("#bigl").textContent="vittime descritte dallo studio: la prima di ogni segnalazione e, in "+R.fmt(v.seconde_vittime)+" casi, una seconda. Quante siano in tutto lo studio non lo dice";
   // schede
   var C=$("#cards"),S1="<svg viewBox='0 0 24 28'><rect class='pp' x='1' y='1' width='22' height='26' rx='2'/><circle class='v' cx='12' cy='10' r='4'/><path class='v' d='M5 23c0-6 3-9 7-9s7 3 7 9z'/></svg>",
       S2="<svg viewBox='0 0 24 28'><rect class='pp' x='1' y='1' width='22' height='26' rx='2'/><circle class='v' cx='9' cy='10' r='4'/><path class='v' d='M2 23c0-6 3-9 7-9s7 3 7 9z'/><circle class='g' cx='17' cy='10' r='3.5'/><path class='g' d='M12 23c0-5 2-8 5-8s5 3 5 8'/></svg>";
@@ -99,7 +93,6 @@ R.loadCSV("../data/studio.csv").then(function(rows){
   R.onFirstView(C,function(){C.classList.remove("wait")});
   // Treviri
   var T=$("#tre"),N=v.treviri_vittime,K=v.treviri_vittime_intensivi,share=K/N;
-  $("#trehead").textContent="A Treviri gli storici hanno letto più di "+R.fmt(v.treviri_fascicoli)+" fascicoli";
   T.setAttribute("aria-label",R.fmt(N)+" vittime identificate a Treviri; "+R.fmt(K)+" si devono a "+v.treviri_autori_intensivi+" autori");
   var frag=document.createDocumentFragment();
   for(var j=0;j<N;j++){var d=document.createElement("span");d.className="dot c3";d.style.transitionDelay=(R.reduced?0:j*1.2)+"ms";frag.appendChild(d)}
@@ -110,7 +103,7 @@ R.loadCSV("../data/studio.csv").then(function(rows){
     [].forEach.call(dots,function(d,i){d.style.transitionDelay="0ms";d.className="dot "+(view==="intensivi"?(i<K?"c1":"c0"):"c3")});
     $("#tredet").innerHTML=view==="intensivi"
       ?"<b>"+R.fmt(K)+" vittime</b>, il "+R.fmt(share*100,0)+"%, si devono a "+v.treviri_autori_intensivi+" autori su "+R.fmt(v.treviri_autori)+": persone che hanno abusato di molti minori. Una scheda che descrive al massimo due vittime per segnalazione non può mostrare questa concentrazione."
-      :"<b>"+R.fmt(N)+" vittime</b> e "+R.fmt(v.treviri_autori)+" presunti autori in una sola diocesi, ricostruiti leggendo i fascicoli senza restrizioni.";
+      :"<b>"+R.fmt(N)+" vittime</b> e "+R.fmt(v.treviri_autori)+" presunti autori in una sola diocesi.";
   }
   document.querySelectorAll("#seg button").forEach(function(b){b.onclick=function(){show(b.dataset.v)}});
   show("tutte");
